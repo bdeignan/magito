@@ -12,12 +12,12 @@ open, that other skills read and build from.
 ## When not to use this
 
 Skip straight to `to-issues` when the change already fits one issue and the user can state its
-"done when" now — a bug with a known fix, a small feature with an obvious test. Reach for
-`intent` when the user is still deciding what they want, or when a request for an issue turns
-up open design questions.
+"done when" now — a bug with a known fix, a small feature with an obvious test.
 
-Not sure the approach works? Spike first: a quick throwaway build in its own worker session,
-described in `docs/WORKFLOWS.md`, Workflow A.
+A new idea starts as a spike, not an intent: a `spike/<slug>` branch with many commits, no
+tickets, and no pull request, described in `docs/WORKFLOWS.md`, Workflow A. A kept spike
+becomes one squashed pull request. Reach for `intent` only when a kept spike's work is shared
+or headed to production, or when a real-use incident shows what to build.
 
 ## Recon first
 
@@ -41,6 +41,7 @@ user asks for a different tracker. Never raise the topic on your own.
 Sections, in this order:
 
 - Problem
+- Evidence
 - Proposed outcome
 - Decisions so far
 - Affected users and systems
@@ -72,6 +73,12 @@ When the user asks to continue an intent, read the draft, then run recon again: 
 have changed since the draft was written. Resume at its "Open questions" and "Not yet clear"
 sections. They are the map; no other planning document needs loading. This is how an effort
 spans several sessions — no separate skill for it.
+
+## Evidence
+
+An intent rests on evidence: a spike branch (`spike/<slug>`), or a real-use incident written
+as "this failed me on <date> in <repo>". Record it in the "Evidence" section. Refuse "accept"
+while that section names neither. Say why, and ask for the evidence as the next question.
 
 ## Accept means go
 

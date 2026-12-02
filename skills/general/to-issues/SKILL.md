@@ -7,7 +7,7 @@ description: Turn an accepted intent doc into reviewed, buildable tickets and pu
 
 **First rule. If the input is an intent doc whose header line says `Status: accepted`, never
 ask the user to approve the breakdown. Go from drafting to publishing without stopping. Stop
-only where steps 6 and 7 say to stop.** Any other input (a plan, a conversation, a
+only where steps 3, 6, and 7 say to stop.** Any other input (a plan, a conversation, a
 draft intent) gets the approval step in step 4, because no human signed it off yet.
 
 Each ticket is a thin slice that works end to end and can be built alone. The agent that
@@ -47,6 +47,10 @@ Every path below that starts with `.scratch/` is in the folder the planner works
 
    If `drafts/` already holds numbered drafts, an earlier run stopped partway. Keep them,
    skip drafting, and go to step 5. Only numbered files in `drafts/` are draft tickets.
+
+   Make at most three tickets per intent. When the work needs more, draft nothing, stop, and
+   tell the user the intent is too big or not yet tested by a spike (`docs/WORKFLOWS.md`,
+   Workflow A).
 
    Use the ticket template below. Every ticket needs at least one edge case in "Done when":
    empty input, a boundary value, a duplicate, a missing file. Happy-path-only is not ready.

@@ -1,5 +1,7 @@
 # How the user works with magito on Claude Code Desktop
 
+> "The pipeline made exploring look like shipping."
+
 This file says how the user works with magito on Claude Code Desktop. It is the contract
 every change to magito serves. Every later intent and ticket in this overhaul
 names the workflow step it serves. A change that serves no step here gets cut.
@@ -46,6 +48,16 @@ A role's permission mode is named by what the role needs, never as a fixed mode:
   planner runs in Auto too.
 - A new mode can replace either one without a change to this file.
 
+Effort levels, by role:
+
+- The planner runs Opus at high effort, not max.
+- The worker runs Sonnet at medium effort.
+- Lookup subagents (search, file listing, reading long logs) run at low effort.
+- A review (`/code-review`, `ticket-conformance-check`) runs at high effort.
+
+Where a subagent cannot set its own effort, set `CLAUDE_CODE_SUBAGENT_EFFORT=low` in the
+environment as the fallback.
+
 ## Risk levels
 
 Every ticket carries a Risk field, set by `intent-to-tickets`. It sets both how the user
@@ -85,15 +97,24 @@ A short list, for a reader new to the app:
 - Archiving a session: Desktop removes its worktree about 30 days later. Uncommitted changes
   can be lost.
 
-## Workflow A: from an idea to working code
+## Workflow A: from an idea to working code (the spike way)
 
-For an idea whose approach is not yet known to work.
+This is the normal way into any new idea. Try the idea on one branch, use it on real work,
+then keep it or toss it. The pipeline (intent, tickets, pull requests) is only for ideas
+that survived a spike.
 
-1. **Spike (worker).** Open a worker session with Worktree on. Give it this prompt shape:
+1. **Spike (worker).** Open a worker session with Worktree on, on a branch named
+   `spike/<slug>`. Give it this prompt shape:
    "Spike: get X working end to end on one real fixture. One smoke run only, no other tests,
-   no refactoring. Stop when the fixture produces output." Do not watch it.
-2. **Keep or toss (user).** Run it once yourself. If the approach fails, archive the session.
-   If it works, write two sentences on what you learned about the shape of the solution.
+   no refactoring. Stop when the fixture produces output." Do not watch it. A spike takes as
+   many commits as it needs. It has no tickets and no pull request.
+2. **Keep or toss (user).** Use it on real work yourself.
+   - **Toss:** archive the session, and write two sentences in the journal on what you
+     learned.
+   - **Keep:** squash the branch into one pull request. Read its diff as in Workflow B
+     step 5, and merge it yourself.
+   - **Keep, and the work is shared or headed to production:** write two sentences on what
+     you learned about the shape of the solution, then go on to step 3 instead.
 3. **`intent-interview` (planner).** Paste the two sentences and name the spike branch.
    Answer one question at a time. Say "accept" when no open question is left.
 4. **`intent-to-tickets` (planner).** It runs on its own after "accept" and publishes the
@@ -211,8 +232,11 @@ use. If no such check exists, the first ticket writes one.
    - Only planner sessions write journal entries, one when the planner's work ends. Worker
      sessions never write one: a worker's record is its pull request and its ticket.
    - A gotcha found in a worker reaches the journal when you tell the planner about it.
-4. **Fix at the source.** When the same review comment comes up again, the planner tickets a
-   change to the skill or `CLAUDE.md` that let it through.
+4. **Batch magito fixes.** When the same review comment comes up again, append one line to
+   magito's `docs/inbox.md`: the comment, and the skill or `CLAUDE.md` that let it through.
+   Once a week, make one change that clears the inbox. In the magito repo, a Low-risk docs
+   change goes straight to `main` or into one rolling docs pull request, never one pull
+   request each.
 
 Resuming a session from the sidebar reloads its whole history. That is fine after a short
 break, but costly after a long day. A fresh planner plus the journal is cheaper.

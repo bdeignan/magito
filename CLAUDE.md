@@ -1,5 +1,7 @@
 # MAGITO
 
+> "The pipeline made exploring look like shipping."
+
 **Modular Agent Governance & Task Orchestration** — a personal, version-controlled
 configuration layer for agentic CLIs. Inspired by the MAGI AI system from Neon Genesis
 Evangelion; this is a miniature, portable approximation of governed multi-agent behavior.
@@ -206,6 +208,8 @@ workflow skills would otherwise raise on every read-only `git` and `gh` call:
 
 ## Notes
 
+- `docs/adr/` is frozen history. New decisions about magito go in the journal and the git
+  log, not in a new ADR.
 - `install.py` is idempotent — re-running is always safe
 - `install.toml`, `SCRATCH.md`, `FOOTGUN-NOTES.md`, `.scratch/`, and
   `.claude/settings.local.json` are gitignored (machine-local)
