@@ -34,8 +34,7 @@ adapter owns that run's operations. Do not restate commands in workflow skills.
   design. That covers `install.py`, `bin/journal`, and any skill's
   `scripts/*.py`.
 - No test framework; verify with `bash scripts/check.sh`. It runs `install.py --dry-run`,
-  `anti-slop.py` against every tracked markdown file, the model-invocation check, the
-  evaluator scripts for `to-issues`, `implement`, `catch-up`, `handoff`, and `intent`, the
+  `anti-slop.py` against every tracked markdown file, the evaluator scripts for `to-issues`, `implement`, `catch-up`, `handoff`, and `intent`, the
   `standards.py` check, and the check that every tracked Python file opens with the PEP 723
   block, in one command that exits non-zero if any of them fails. Its
   header comment is the full list; update it when you add a check.
