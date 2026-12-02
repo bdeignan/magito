@@ -1,6 +1,7 @@
 ---
 name: speaking-plainly
 description: Rewrites dense text into plain language (Simplified Technical English rules, with linters) and resets a writing voice that has drifted. Use when asked to simplify or plainen prose, or when prose has gone dense.
+disable-model-invocation: true
 ---
 
 # Speaking Plainly

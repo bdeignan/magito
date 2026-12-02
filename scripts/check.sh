@@ -10,8 +10,9 @@
 #   1. `python3 install.py --dry-run` exits 0.
 #   2. `anti-slop.py` reports no errors on every git-tracked *.md file, except
 #      the files in SKIP_LIST below.
-#   3. No `SKILL.md` under skills/ carries `disable-model-invocation`. Every
-#      skill is model-invocable (#174), so the flag never comes back.
+#   3. No `SKILL.md` under skills/ carries `disable-model-invocation`, except the
+#      four user-invoked skills in USER_INVOKED below. Every other skill is
+#      model-invocable (#174), so the flag never comes back.
 #   4. The paid to-issues evaluator checks its complete final response and
 #      preserves a worker failure.
 #   5. The paid implement evaluator passes and fails as its fake `claude` dictates,
@@ -115,9 +116,13 @@ check_anti_slop() {
 }
 
 # --- 3. no SKILL.md carries disable-model-invocation -------------------------
+# The spike way (v0.10.0-spike.1) makes these four user-invoked only, reversing
+# ADR 0016 for them alone.
+USER_INVOKED='^skills/general/(to-questionnaire|teach|wait-what|speaking-plainly)/SKILL.md$'
+
 check_model_invocation() {
   local hits
-  hits=$(grep -rl "disable-model-invocation" skills --include="SKILL.md" 2>/dev/null || true)
+  hits=$(grep -rl "disable-model-invocation" skills --include="SKILL.md" 2>/dev/null | grep -Ev "$USER_INVOKED" || true)
   if [[ -z "$hits" ]]; then
     echo "model-invocation: ok"
   else
