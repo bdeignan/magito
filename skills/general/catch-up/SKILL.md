@@ -33,8 +33,9 @@ did not check it, its status is `skipped`, not absent from the list.
    above, and add one line listing every track the journal names, each with the date of its
    newest entry.
 
-   **Tallies.** Also show the `**Tally:**` line of every entry from the last 7 days, oldest
-   first, one line each with its date.
+   **Tallies.** Also show the tallies of the last 7 days, oldest first: one line per day,
+   from that day's newest entry. Each tally counts the whole day so far, so the newest one
+   covers the earlier ones.
 
    Two entries is the default because it is enough to see what landed and what was
    flagged next. Raise it when the user asks for more history, or when the newest entry
@@ -43,7 +44,8 @@ did not check it, its status is `skipped`, not absent from the list.
 3. `docs/agents/GLOSSARY.md` (in a multi-context repo, routing to per-area glossaries lives in `docs/agents/INDEX.md`). If it does not exist, status is
    `missing`.
 4. The most recent few ADRs under `docs/adr/`. If the directory does not exist or is
-   empty, status is `missing`.
+   empty, status is `missing`. When `CLAUDE.md` says the repo writes no new ADRs, status is
+   `skipped: frozen`.
 5. Open tickets — perform the **list open tickets** operation the way
    `docs/agents/issue-tracker.md` defines it for this repo. That file is the whole answer
    to which tracker this repo uses and how to reach it; read it, run what it says, show

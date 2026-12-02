@@ -7,7 +7,7 @@ description: Turn an accepted intent doc into reviewed, buildable tickets and pu
 
 **First rule. If the input is an intent doc whose header line says `Status: accepted`, never
 ask the user to approve the breakdown. Go from drafting to publishing without stopping. Stop
-only where steps 3, 6, and 7 say to stop.** Any other input (a plan, a conversation, a
+only where steps 6 and 7 say to stop.** Any other input (a plan, a conversation, a
 draft intent) gets the approval step in step 4, because no human signed it off yet.
 
 Each ticket is a thin slice that works end to end and can be built alone. The agent that
@@ -45,12 +45,9 @@ Every path below that starts with `.scratch/` is in the folder the planner works
    line in `.git/info/exclude`, exactly as the "Private-state excludes" section of
    `<skills>/setup-magito/SKILL.md` does it.
 
-   If `drafts/` already holds numbered drafts, an earlier run stopped partway. Keep them,
-   skip drafting, and go to step 5. Only numbered files in `drafts/` are draft tickets.
-
-   Make at most three tickets per intent. When the work needs more, draft nothing, stop, and
-   tell the user the intent is too big or not yet tested by a spike (`docs/WORKFLOWS.md`,
-   Workflow A).
+   If `drafts/` already holds numbered drafts, an earlier run stopped partway or held some
+   drafts back (step 7). Keep them and skip drafting. Revise each held draft with what the
+   tickets built since then have taught, then go to step 5. Only numbered files in `drafts/` are draft tickets.
 
    Use the ticket template below. Every ticket needs at least one edge case in "Done when":
    empty input, a boundary value, a duplicate, a missing file. Happy-path-only is not ready.
@@ -79,8 +76,11 @@ Every path below that starts with `.scratch/` is in the folder the planner works
    Wording taste is a NOTE. For a ticket that changes only prose, a reviewable check is enough:
    do not ask for a test that pins wording."
 
+   On a rerun, the brief also lists, by title, the tickets this intent already published.
+   They count toward coverage.
+
    Give the whole brief to a fresh-context subagent, one that has seen none of this
-   conversation, and take its reply as the round's verdicts. When your tool cannot start a
+   conversation, at high effort where your tool lets you set one, and take its reply as the round's verdicts. When your tool cannot start a
    subagent, review the drafts yourself against the same checklist, in the same reply format,
    and tell the user so in one line.
 
@@ -135,6 +135,12 @@ Every path below that starts with `.scratch/` is in the folder the planner works
    each ticket before publishing it, so a rerun after an interruption never publishes a
    ticket twice.
 
+   Keep at most three of this intent's tickets open at once, or of this batch when there is
+   no intent. Count the tickets from earlier runs that are still open, then publish drafts in
+   dependency order until three are open. The drafts left over are **held**: they stay in
+   `drafts/` for the next run. Three is about as many diffs as the user reads well at once,
+   and later tickets get written with what the early ones taught.
+
 8. **Hand off.** Never call `implement` yourself. After publishing, stop and offer one session
    card per ticket that is ready to start. A ticket is ready when all its blockers are
    closed: run the ready check in the tracker adapter from step 2 for each published ticket.
@@ -147,6 +153,9 @@ Every path below that starts with `.scratch/` is in the folder the planner works
      when one of their blockers merges, they ask you for the next cards. Then run the ready
      check again on the tickets that had no card, and offer a card for each one that is now
      ready.
+   - **A held draft** gets no card and no ticket yet. Tell the user how many drafts are
+     held. When some open tickets merge, the user asks you for the next tickets, and you run
+     this skill again on the same intent.
    - **When your tool cannot offer a card,** print one line per ready ticket: "Run
      `/implement <ticket>` in a new session." With the local tracker, print the ticket body
      under its line, to paste into that session.

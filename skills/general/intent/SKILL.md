@@ -15,9 +15,10 @@ Skip straight to `to-issues` when the change already fits one issue and the user
 "done when" now — a bug with a known fix, a small feature with an obvious test.
 
 A new idea starts as a spike, not an intent: a `spike/<slug>` branch with many commits, no
-tickets, and no pull request, described in `docs/WORKFLOWS.md`, Workflow A. A kept spike
-becomes one squashed pull request. Reach for `intent` only when a kept spike's work is shared
-or headed to production, or when a real-use incident shows what to build.
+tickets, and no pull request, described in the "Workflows" section of the shared
+instructions. A kept spike becomes one squashed pull request, or tickets through `to-issues`
+when its design is settled. Reach for `intent` only when design questions are still open or
+other people must agree, and a spike or a real-use incident backs the change.
 
 ## Recon first
 
@@ -77,8 +78,10 @@ spans several sessions — no separate skill for it.
 ## Evidence
 
 An intent rests on evidence: a spike branch (`spike/<slug>`), or a real-use incident written
-as "this failed me on <date> in <repo>". Record it in the "Evidence" section. Refuse "accept"
-while that section names neither. Say why, and ask for the evidence as the next question.
+as "this failed me on <date> in <repo>". Record it in the "Evidence" section. A journal gotcha
+counts as an incident: quote it into the section with its date and repo, because the journal
+stays out of git and a link to it reaches nobody else. Refuse "accept" while that section
+names neither. Say why, and ask for the evidence as the next question.
 
 ## Accept means go
 
@@ -105,4 +108,4 @@ from git, per `setup-magito`.
 
 The accepted intent is itself the record of its own decisions. Write an ADR only when a
 decision sets a rule that future, unrelated work must follow. Call `domain-modeling` to write
-it.
+it. Write none when the repo's `CLAUDE.md` says it writes no new ADRs.

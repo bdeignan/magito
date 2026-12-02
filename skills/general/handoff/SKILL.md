@@ -36,10 +36,13 @@ session sees.
 **Tally:** work PRs merged: 2 · magito PRs merged: 0 · spend: $4.10
 ```
 
-Every entry ends with the tally line: work-repo pull requests merged today, magito pull
-requests merged today, and today's spend as `/usage` shows it. Count what you can check
-yourself, such as this repo's pull requests merged today. Take the rest from the user. Write
-`unknown` for any value nobody gave you. Never guess.
+Every entry ends with the tally line. Each of its three values counts the whole day so far:
+work-repo pull requests merged, magito pull requests merged, and the day's total spend. Count
+what you can check yourself, such as this repo's pull requests merged today. Take the rest
+from the user, with spend from the same place as their weekly figure. When the user has only
+the `/usage` figure for this session, write it as `spend: $1.20 (planner session only)`,
+because worker sessions are missing from it. Write `unknown` for any value nobody gave you.
+Never guess.
 
 **Track, optional.** When the session clearly belonged to one line of work, start the entry
 with YAML frontmatter that names it:
@@ -78,7 +81,8 @@ If the session landed nothing worth keeping, say exactly that and stop:
   Correct anything that disagrees; a ticket you think is still open may have merged.
 - **Capture durable decisions first.** If terms or architectural decisions crystallized
   and are not written down yet, run `domain-modeling` to land them in
-  `docs/agents/GLOSSARY.md` or an ADR **before** writing the entry. Those belong in the
+  `docs/agents/GLOSSARY.md` or an ADR **before** writing the entry. Skip the ADR when the
+  repo's `CLAUDE.md` says it writes no new ones. Those belong in the
   repo, not in a journal entry.
 - **Do not duplicate artifacts.** Issues, PRs, ADRs, and commits already exist. Reference
   them by number or path.

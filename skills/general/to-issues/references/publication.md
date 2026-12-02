@@ -33,14 +33,16 @@ For each draft, blockers first:
 
 A draft can name a later draft anywhere in its body, for example under "Out of scope." That
 later draft has no identifier until it is published, so step 2 cannot replace it. After every
-draft in the set is published and its blockers are linked, fetch each published ticket. Replace
+draft this run publishes has its blockers linked, fetch each published ticket. Replace
 every remaining draft file name in the body, such as `04-integrated-pr.md`, with the
 identifier of the ticket published from that draft, then update the ticket. This pass never
 changes the `Publication-ID:` line, which holds a draft file name on purpose and lets a rerun
 find the ticket.
 
-Once every ticket, blocker, and forward reference is confirmed, delete the drafts, `review-brief.md`, and the
-empty `drafts/` folder.
+Once every ticket, blocker, and forward reference is confirmed, delete the drafts of the
+published tickets and `review-brief.md`. Keep each held draft (`SKILL.md`, step 7). Delete the
+`drafts/` folder only when it is empty. A published ticket that names a held draft keeps that file name
+until a later run publishes the held draft and this pass replaces it.
 
 ## After an interruption
 
