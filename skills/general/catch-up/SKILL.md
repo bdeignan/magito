@@ -1,6 +1,7 @@
 ---
 name: catch-up
 description: Load the project's current state at the start of a session, or when asked to catch up — read the durable docs, open issues, git status, and the session journal, then summarize where things stand and what to do next. Do not use it mid-session or once the state is already loaded — it repeats work already done and breaks the flow of a task in progress. Do not use it in a worker session, which builds one ticket in its own worktree: its whole context is its ticket.
+argument-hint: "optional track name"
 ---
 
 # Catch Up
@@ -25,6 +26,15 @@ did not check it, its status is `skipped`, not absent from the list.
 
    On a tool with no glob or file-reading tool, fall back to
    `~/.magito/bin/journal read 2`, which prints the same newest-two-entries view.
+
+   **Tracks.** An entry can open with YAML frontmatter `track: <name>`, or a list of names.
+   An entry with no frontmatter is valid and has no track. With a track argument, read the
+   newest two entries whose `track:` names it instead. Without one, read the newest two as
+   above, and add one line listing every track the journal names, each with the date of its
+   newest entry.
+
+   **Tallies.** Also show the `**Tally:**` line of every entry from the last 7 days, oldest
+   first, one line each with its date.
 
    Two entries is the default because it is enough to see what landed and what was
    flagged next. Raise it when the user asks for more history, or when the newest entry

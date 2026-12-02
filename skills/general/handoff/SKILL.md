@@ -32,7 +32,27 @@ session sees.
 **Landed:** ...
 **Next:** ...
 **Gotcha:** ...
+
+**Tally:** work PRs merged: 2 · magito PRs merged: 0 · spend: $4.10
 ```
+
+Every entry ends with the tally line: work-repo pull requests merged today, magito pull
+requests merged today, and today's spend as `/usage` shows it. Count what you can check
+yourself, such as this repo's pull requests merged today. Take the rest from the user. Write
+`unknown` for any value nobody gave you. Never guess.
+
+**Track, optional.** When the session clearly belonged to one line of work, start the entry
+with YAML frontmatter that names it:
+
+```markdown
+---
+track: journal
+---
+```
+
+Use a list (`track: [journal, tracker]`) when the session spanned two tracks. Before you name
+a track, read the `track:` values in past entries and reuse an existing name rather than
+inventing a near-duplicate. When no track clearly fits, write no frontmatter.
 
 **Aim for 200 words; 300 is a hard ceiling.**
 
