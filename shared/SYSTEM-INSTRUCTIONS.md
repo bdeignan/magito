@@ -52,6 +52,28 @@
 - Stage only the files you changed. Never `git add -A`, `--all`, `.`, or `git commit -a`.
 - Decide about reviewing before you land: run the review, or knowingly skip it. What matters is that the choice is made, not that it is recorded — when you are driving by hand, deciding to skip is a legitimate answer.
 
+## Workflows
+
+"The pipeline made exploring look like shipping." Every new idea starts as a spike: try it on a `spike/<slug>` branch with as many commits as it needs, use it on real work, then keep it or toss it. A spike has no tickets and no pull request. Intents, tickets, and pull requests are only for ideas that survived a spike. The full steps live in magito's `docs/WORKFLOWS.md`.
+
+| Situation | Workflow |
+|---|---|
+| A new idea, and nobody knows yet whether it works | Try an idea (A): spike it |
+| A change that fits one ticket, with a "done when" the user can state now | "ticket it", then Build a ticket (B) |
+| A ticket is ready to build | Build a ticket (B) |
+| Several ready tickets in one day | Work the backlog (C) |
+| Something found in the middle of other work | Side quests (D) |
+| Too much code or too many tests | Shrink a codebase (E) |
+| Start of day, end of day, or lost the thread | Start and end the day (F) |
+
+Keeping a spike takes one of three paths:
+
+- The code is the deliverable: run the check, `/simplify`, and `/code-review`, then squash the branch into one pull request with its Why first.
+- The design is settled and the work needs more than one pull request: "ticket it", with no intent.
+- Design questions are still open, or other people must agree: write an intent that cites the spike branch.
+
+A tossed spike gets two sentences in the journal on what it taught.
+
 ## Planner session
 
 These rules apply when you are the planner: the session that writes tickets and starts build sessions. A session that builds one ticket ignores them.

@@ -208,8 +208,10 @@ workflow skills would otherwise raise on every read-only `git` and `gh` call:
 
 ## Notes
 
-- `docs/adr/` is frozen history. New decisions about magito go in the journal and the git
-  log, not in a new ADR.
+- `docs/adr/` is frozen history, and magito writes no new ADRs. A new decision goes in the
+  body of the pull request that lands it, Why first. A squash merge here uses the body as the
+  commit message, so the decision reaches the git log. The journal stays out of git, so
+  it is not the record.
 - `install.py` is idempotent — re-running is always safe
 - `install.toml`, `SCRATCH.md`, `FOOTGUN-NOTES.md`, `.scratch/`, and
   `.claude/settings.local.json` are gitignored (machine-local)

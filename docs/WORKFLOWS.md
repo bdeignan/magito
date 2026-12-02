@@ -2,6 +2,12 @@
 
 > "The pipeline made exploring look like shipping."
 
+magito's own history shows why. From 2026-06-25 to 2026-11-12 it merged 129 pull requests,
+45% of them markdown only, and 67% changed a file that another pull request had changed in the
+previous two days. 57% of all lines ever written were later deleted, and 195 of 416 commits
+touched files that no longer exist: untested ideas got the full delivery pipeline. So every
+new idea now starts as a spike, and only an idea that survived one gets the pipeline.
+
 This file says how the user works with magito on Claude Code Desktop. It is the contract
 every change to magito serves. Every later intent and ticket in this overhaul
 names the workflow step it serves. A change that serves no step here gets cut.
@@ -13,6 +19,9 @@ file and that skill's `SKILL.md` differ, the skill says what it does today.
 The workflows are written for Desktop, in local and SSH sessions. Skills stay usable in
 Codex, Gemini CLI, and omp. Where a step uses a Desktop-only feature, a plain fallback is
 named. On a machine without Desktop, this file is a guide, not a contract.
+
+To pick a workflow at a glance, read the "Workflows" table in `shared/SYSTEM-INSTRUCTIONS.md`.
+Every session in every tool loads that table. This file holds the full steps.
 
 ## Names used here, and today's names
 
@@ -56,7 +65,10 @@ Effort levels, by role:
 - A review (`/code-review`, `ticket-conformance-check`) runs at high effort.
 
 Where a subagent cannot set its own effort, set `CLAUDE_CODE_SUBAGENT_EFFORT=low` in the
-environment as the fallback.
+environment as the fallback. It sets low effort for every subagent that names no effort of its
+own, review subagents included, so a skill that starts a reviewer asks for high effort itself,
+as `intent-to-tickets` does. Desktop does not read shell variables: put it in the local
+environment editor.
 
 ## Risk levels
 
@@ -97,38 +109,52 @@ A short list, for a reader new to the app:
 - Archiving a session: Desktop removes its worktree about 30 days later. Uncommitted changes
   can be lost.
 
-## Workflow A: from an idea to working code (the spike way)
+## Try an idea (A): from an idea to working code
 
 This is the normal way into any new idea. Try the idea on one branch, use it on real work,
 then keep it or toss it. The pipeline (intent, tickets, pull requests) is only for ideas
 that survived a spike.
 
-1. **Spike (worker).** Open a worker session with Worktree on, on a branch named
-   `spike/<slug>`. Give it this prompt shape:
-   "Spike: get X working end to end on one real fixture. One smoke run only, no other tests,
-   no refactoring. Stop when the fixture produces output." Do not watch it. A spike takes as
-   many commits as it needs. It has no tickets and no pull request.
-2. **Keep or toss (user).** Use it on real work yourself.
+1. **Spike (worker).** Open a worker session with Worktree on. Desktop names the session's
+   branch `claude/<name>`, so the first prompt asks for a branch named `spike/<slug>`. Give it
+   this prompt shape:
+   "Spike: get X working end to end on one real fixture. Work on a branch named
+   spike/<slug>. One smoke run only, no other tests, no refactoring. Stop when the fixture
+   produces output." Do not watch it. A spike takes as many commits as it needs. It has no
+   tickets and no pull request.
+
+   When only your judgment can say whether the output is right, as with a prompt or an
+   extraction, change the shape. Give three to five real inputs, each with the answer you
+   expect. Ask for the output next to the expected answer, and watch the session.
+2. **Keep or toss (user).** Use it on real work yourself. Then pick one:
    - **Toss:** archive the session, and write two sentences in the journal on what you
      learned.
-   - **Keep:** squash the branch into one pull request. Read its diff as in Workflow B
-     step 5, and merge it yourself.
-   - **Keep, and the work is shared or headed to production:** write two sentences on what
-     you learned about the shape of the solution, then go on to step 3 instead.
+   - **Keep, and the code is the deliverable:** ask the session to run the check, `/simplify`,
+     and `/code-review`, then squash the branch into one pull request. Spike code has had no
+     tests and no review, so it gets them before it reaches the base branch. Write the body as
+     `ticket-to-pr`'s `pr-body.md` says, with Why first: a squash merge copies the body into
+     the git log. Read the diff as in Build a ticket (B), step 5, and merge it yourself.
+   - **Keep, the design is settled, and the work needs more than one pull request:** tell
+     the planner "ticket it", with two sentences on what you learned and the spike branch.
+     `intent-to-tickets` shows you the breakdown to approve. Then Build a ticket (B) for each
+     ticket.
+   - **Keep, and design questions are still open or other people must agree:** write two
+     sentences on what you learned about the shape of the solution, then go on to step 3.
 3. **`intent-interview` (planner).** Paste the two sentences and name the spike branch.
    Answer one question at a time. Say "accept" when no open question is left.
 4. **`intent-to-tickets` (planner).** It runs on its own after "accept" and publishes the
-   tickets. Then the planner stops and builds nothing. It offers one session card per ticket
-   that is ready to start. A ticket that depends on no other gets its card at once. A ticket
-   that depends on another gets its card once that one is merged. Outside Desktop, the
-   fallback is a line such as "run `/ticket-to-pr 14` in a new session."
-5. **Workflow B for each ticket.**
+   tickets, at most three open at once. The rest wait as held drafts. When some merge, ask the
+   planner for the next tickets. Then the planner stops and builds nothing. It offers one
+   session card per ticket that is ready to start. A ticket that depends on no other gets its
+   card at once. A ticket that depends on another gets its card once that one is merged.
+   Outside Desktop, the fallback is a line such as "run `/ticket-to-pr 14` in a new session."
+5. **Build a ticket (B) for each ticket.**
 
 Skip the spike when the change already fits one ticket and you can state its "done when" now.
-Then tell the planner "ticket it", and go to Workflow B. If you keep retyping the spike
+Then tell the planner "ticket it", and go to Build a ticket (B). If you keep retyping the spike
 prompt, that is the signal to make it a skill.
 
-## Workflow B: one ticket, start to merge
+## Build a ticket (B): one ticket, start to merge
 
 1. **Start the worker.** Click the planner's card, or open a session yourself with Sonnet,
    Worktree on, and Auto. Do not run `session-catch-up`: the ticket is the worker's whole context.
@@ -148,7 +174,7 @@ prompt, that is the signal to make it a skill.
       library skips it.
 
    A finding in code the ticket did not touch is labeled Pre-existing. It is not fixed in
-   this change. It goes to the planner as "ticket it" (Workflow D).
+   this change. It goes to the planner as "ticket it", as Side quests (D) says.
 4. **"Ready to read".** The worker stops and sends one message: the commands it ran and their
    output (not a claim that they passed), each finding marked fixed or dismissed with a
    reason, and the ticket's risk. No pull request exists yet, except on a Low ticket: the
@@ -173,29 +199,29 @@ Outside Desktop, where `/simplify`, `/code-review`, or `/verify` does not exist:
 for `/simplify` is the build ladder in the shared instructions, and the fallback for
 `/verify` is one manual run. Your own read is the review.
 
-## Workflow C: a backlog day
+## Work the backlog (C): several tickets in one day
 
 1. **Pick the day's tickets (planner).** Run `session-catch-up`, then ask: "List the unblocked
    tickets. Which two or three do not touch the same files?"
-2. **Workflow B for each ticket.** One session at a time by default. Two at once only when
-   the planner said they are independent.
+2. **Build a ticket (B) for each ticket.** One session at a time by default. Two at once only
+   when the planner said they are independent.
 3. **Batch small tickets.** Three small, well-specified tickets can go to one worker as
    `/ticket-to-pr 14 15 16`. It builds each in turn and stops at "ready to read" for each,
-   as in Workflow B step 4. Pull requests open as in Workflow B: a Low ticket's opens right
-   after its "ready to read" message. A Normal or High ticket's opens only after you have read
-   that ticket's diff and told the worker to. Each ticket gets its own pull request.
+   as in Build a ticket (B), step 4. Pull requests open as in Build a ticket (B): a Low
+   ticket's opens right after its "ready to read" message. A Normal or High ticket's opens only
+   after you have read that ticket's diff and told the worker to. Each ticket gets its own pull request.
 4. **Design questions go to the planner.** If a worker finds its ticket ambiguous, stop it,
    ask the planner, and either amend the ticket or write the answer into the worker's
    session.
 
-## Workflow D: side quests
+## Side quests (D): work found in the middle of other work
 
 The rule behind every row: one ticket per pull request, so each diff stays small enough to
 read.
 
 | What you found | What to do | Where |
 |---|---|---|
-| Independent and small: a bug elsewhere, a typo | Fix it now, in its own pull request | A new worker session: "ticket it" first, then Workflow B; or just fix it if it is one line |
+| Independent and small: a bug elsewhere, a typo | Fix it now, in its own pull request | A new worker session: "ticket it" first, then Build a ticket (B); or just fix it if it is one line |
 | Needs what the current session already knows | `/fork` the session, then ask it to work in a new worktree | Inside the current worker |
 | A prerequisite for the current ticket | Pause the feature. Build the prerequisite as its own pull request off the base branch, merge it, then have the paused worker rebase | A new session for the prerequisite |
 | "I built this slightly wrong earlier" | Do not fix it inline; it changes the design. Tell the planner "ticket this". If it changes a contract other tickets rely on, the planner amends those tickets | The planner |
@@ -205,7 +231,7 @@ read.
 permission mode, and effort. Which branch a new Desktop worktree starts from is not in the
 Desktop docs. Check it the first time you use this table.
 
-## Workflow E: rationalize an existing codebase
+## Shrink a codebase (E): cut code without changing behavior
 
 For a codebase with too much code and too many tests. The goal is to shrink it without
 changing what it does.
@@ -214,19 +240,20 @@ changing what it does.
    with evidence.
 2. **Tickets (user and planner).** Pick which findings to accept. Each accepted group becomes
    a ticket.
-3. **Build.** Each ticket goes through Workflow B as one small pull request.
+3. **Build.** Each ticket goes through Build a ticket (B) as one small pull request.
 
 One rule of its own: before cutting, confirm a check fails when behavior changes. For a
 library, that is tests that call its public functions. For an app, it is one real end-to-end
 use. If no such check exists, the first ticket writes one.
 
-## Workflow F: start and end of day
+## Start and end the day (F)
 
 1. **Morning (planner).** Run `session-catch-up`. It reads the newest two journal entries,
    the docs, open tickets, git state, and pull requests. When live state and the journal
    disagree, live state wins.
-2. **Lost the thread.** Reread this file. `which-workflow-now` will answer "where was I?"
-   once it is built.
+2. **Lost the thread.** Run `session-catch-up <track>` to reload one line of work, or reread
+   the "Workflows" table in the shared instructions. `which-workflow-now` is not built: build
+   it only when real use shows the table is not enough.
 3. **Evening (planner).** Run `session-handoff`. It writes one journal entry, under 300
    words, most of it the gotcha. Name the next day's focus.
    - Only planner sessions write journal entries, one when the planner's work ends. Worker
